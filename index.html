@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad Física y Desarrollo Humano - OVA</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Config for Cyan Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyan: {
+                            400: '#22d3ee',
+                            900: '#164e63'
+                        },
+                        gray: {
+                            50: '#f9fafb',
+                            700: '#374151'
+                        },
+                        orange: {
+                            500: '#f97316',
+                            400: '#fb923c'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Scoped Styles for Animations & OVA Components */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Orange Pulse Ring Animation */
+        .pulse-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        .pulse-ring {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            border: 3px solid #f97316; /* Orange */
+            animation: pulse-animation 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            opacity: 0;
+            display: none;
+        }
+        .is-speaking .pulse-ring {
+            display: block;
+        }
+        @keyframes pulse-animation {
+            0% { transform: scale(0.9); opacity: 0.8; }
+            70% { transform: scale(1.3); opacity: 0; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+
+        /* Orange Equalizer Animation */
+        .equalizer {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+            height: 30px;
+            margin-top: 15px;
+        }
+        .equalizer span {
+            display: block;
+            width: 6px;
+            background-color: #fb923c; /* Orange */
+            border-radius: 3px;
+            height: 5px;
+            transition: height 0.1s ease;
+        }
+        .is-speaking .equalizer span {
+            animation: equalize 1s infinite alternate ease-in-out;
+        }
+        .is-speaking .equalizer span:nth-child(1) { animation-delay: 0.1s; }
+        .is-speaking .equalizer span:nth-child(2) { animation-delay: 0.3s; }
+        .is-speaking .equalizer span:nth-child(3) { animation-delay: 0.0s; }
+        .is-speaking .equalizer span:nth-child(4) { animation-delay: 0.4s; }
+        .is-speaking .equalizer span:nth-child(5) { animation-delay: 0.2s; }
+
+        @keyframes equalize {
+            0% { height: 5px; }
+            100% { height: 28px; }
+        }
+
+        /* Hover Reveal Cards */
+        .hover-reveal-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .hover-reveal-card .card-content {
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            background: rgba(22, 78, 99, 0.95);
+            color: white;
+            padding: 1.5rem;
+            transition: all 0.4s ease-in-out;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .hover-reveal-card:hover .card-content {
+            bottom: 0;
+        }
+
+        /* Hide Scrollbar for cleaner look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #164e63; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-gray-200">
+
+    <!-- LMS Moodle-Proof Wrapper -->
+    <div id="ova-root" style="font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important; margin: 0 !important; padding: 0 !important; background-color: #f9fafb !important; color: #374151 !important; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;">
+
+        <!-- Header / Nav -->
+        <header style="background-color: #164e63 !important; padding: 1rem !important; position: sticky !important; top: 0 !important; z-index: 50 !important; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-3 text-white">
+                    <i data-lucide="activity" class="w-8 h-8 text-cyan-400"></i>
+                    <h1 class="text-xl font-bold hidden md:block">Desarrollo Humano & Actividad Física</h1>
+                    <h1 class="text-xl font-bold md:hidden">DH & AF</h1>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden text-white hover:text-cyan-400">
+                    <i data-lucide="menu" class="w-7 h-7"></i>
+                </button>
+
+                <!-- Desktop Nav -->
+                <nav id="main-nav" class="hidden md:flex gap-2">
+                    <!-- Nav buttons styled per prompt -->
+                    <button data-target="sec-inicio" class="nav-btn border border-white/40 text-white rounded-lg px-4 py-2 hover:bg-white/20 transition-all font-medium data-[active=true]:bg-white data-[active=true]:text-blue-700 data-[active=true]:border-white">Inicio</button>
+                    <button data-target="sec-teoria" class="nav-btn border border-white/40 text-white rounded-lg px-4 py-2 hover:bg-white/20 transition-all font-medium data-[active=true]:bg-white data-[active=true]:text-blue-700 data-[active=true]:border-white">Teoría</button>
+                    <button data-target="sec-mapa" class="nav-btn border border-white/40 text-white rounded-lg px-4 py-2 hover:bg-white/20 transition-all font-medium data-[active=true]:bg-white data-[active=true]:text-blue-700 data-[active=true]:border-white">Mapa</button>
+                    <button data-target="sec-evaluacion" class="nav-btn border border-white/40 text-white rounded-lg px-4 py-2 hover:bg-white/20 transition-all font-medium data-[active=true]:bg-white data-[active=true]:text-blue-700 data-[active=true]:border-white">Evaluación</button>
+                    <button data-target="sec-reflexion" class="nav-btn border border-white/40 text-white rounded-lg px-4 py-2 hover:bg-white/20 transition-all font-medium data-[active=true]:bg-white data-[active=true]:text-blue-700 data-[active=true]:border-white">Reflexión</button>
+                </nav>
+            </div>
+            
+            <!-- Mobile Dropdown -->
+            <div id="mobile-menu" class="hidden md:hidden flex-col gap-2 mt-4 pb-2">
+                <button data-target="sec-inicio" class="nav-btn border border-white/40 text-white rounded-lg px-4 py-2 hover:bg-white/20 data-[active=true]:bg-white data-[active=true]:text-blue-700 w-full text-left">Inicio</button>
+                <button data-target="sec-teoria" class="nav-btn border border-white/40 text-white rounded-lg px-4 py-2 hover:bg-white/20 data-[active=true]:bg-white data-[active=true]:text-blue-700 w-full text-left">Teoría</button>
+                <button data-target="sec-mapa" class="nav-btn border border-white/40 text-white rounded-lg px-4 py-2 hover:bg-white/20 data-[active=true]:bg-white data-[active=true]:text-blue-700 w-full text-left">Mapa</button>
+                <button data-target="sec-evaluacion" class="nav-btn border border-white/40 text-white rounded-lg px-4 py-2 hover:bg-white/20 data-[active=true]:bg-white data-[active=true]:text-blue-700 w-full text-left">Evaluación</button>
+                <button data-target="sec-reflexion" class="nav-btn border border-white/40 text-white rounded-lg px-4 py-2 hover:bg-white/20 data-[active=true]:bg-white data-[active=true]:text-blue-700 w-full text-left">Reflexión</button>
+            </div>
+        </header>
+
+        <!-- Main Layout: Sidebar + Content -->
+        <div class="flex-1 max-w-7xl mx-auto w-full flex flex-col md:flex-row">
+            
+            <!-- Sidebar: Asistente Virtual -->
+            <aside class="w-full md:w-72 bg-white border-r border-gray-200 p-6 flex flex-col items-center shrink-0">
+                <div class="text-center mb-6 w-full">
+                    <h2 class="text-lg font-bold text-cyan-900 mb-1">Guía IA</h2>
+                    <p class="text-xs text-gray-500">Asistencia de Audio</p>
+                </div>
+
+                <!-- Avatar & Animations -->
+                <div id="assistant-avatar" class="pulse-wrapper mb-4">
+                    <div class="pulse-ring"></div>
+                    <img src="https://i.ibb.co/4ny1SVQ7/asistente.png" alt="Asistente Virtual" class="w-32 h-32 rounded-full border-4 border-cyan-100 shadow-lg object-cover bg-cyan-50 relative z-10">
+                </div>
+
+                <div id="assistant-equalizer" class="equalizer w-full mb-8">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+
+                <!-- TTS Controls -->
+                <div class="w-full space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide">Voz de Narración</label>
+                        <select id="voice-select" class="w-full text-sm p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 outline-none">
+                            <option value="">Cargando voces...</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-col gap-2 pt-2">
+                        <button id="btn-resumen" class="w-full flex items-center justify-center gap-2 bg-cyan-900 text-white py-2 px-4 rounded-lg hover:bg-cyan-800 transition shadow">
+                            <i data-lucide="zap" class="w-4 h-4"></i> Resumen
+                        </button>
+                        <button id="btn-lectura" class="w-full flex items-center justify-center gap-2 bg-cyan-500 text-white py-2 px-4 rounded-lg hover:bg-cyan-400 transition shadow">
+                            <i data-lucide="book-open" class="w-4 h-4"></i> Lectura
+                        </button>
+                        <button id="btn-detener" class="w-full flex items-center justify-center gap-2 bg-gray-200 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-300 transition shadow">
+                            <i data-lucide="square" class="w-4 h-4 fill-current"></i> Detener
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 p-6 md:p-10 relative overflow-hidden bg-gray-50" id="content-area">
+                
+                <!-- SECCIÓN: INICIO -->
+                <section id="sec-inicio" class="content-section active block">
+                    <div class="reveal">
+                        <h2 class="text-3xl font-extrabold text-cyan-900 mb-6 border-b-2 border-cyan-400 pb-2 inline-block">Fundamentos del Desarrollo Humano</h2>
+                        
+                        <div class="prose max-w-none text-gray-700 text-lg leading-relaxed mb-8 space-y-4">
+                            <p>El desarrollo humano es un proceso multidimensional, dinámico y complejo que trasciende ampliamente la simple maduración biológica del individuo. Históricamente, el estudio del movimiento y la actividad física se centraba de manera casi exclusiva en el rendimiento biomecánico o la fisiología del esfuerzo aislado. Sin embargo, la perspectiva contemporánea exige un enfoque holístico que comprenda al ser humano como una entidad biopsicosocial, donde el entorno juega un rol determinante en la adquisición de competencias.</p>
+                            
+                            <p>En este contexto, la práctica de la actividad física no es un mero pasatiempo, sino un catalizador indispensable para el bienestar integral. Durante las etapas tempranas de la vida, específicamente en la primera infancia, se abre una ventana de plasticidad cerebral crítica. Es en este periodo donde el desarrollo motriz se entrelaza íntimamente con el progreso de las funciones ejecutivas y cognitivas. Las habilidades motoras fundamentales, estimuladas adecuadamente, construyen las bases neurobiológicas necesarias para procesos de aprendizaje más complejos, la memoria de trabajo y la autorregulación emocional.</p>
+                            
+                            <p>Comprender esta actualización de la práctica requiere abandonar paradigmas fragmentados. Los profesionales de la educación, el deporte y la salud deben reconocer que cada intervención motriz tiene ecos profundos en la cognición y la estructura social del individuo. Analizar estas dinámicas bajo modelos teóricos integradores, como la perspectiva ecológica, permite diseñar estrategias pedagógicas mucho más efectivas, equitativas y adaptadas a las realidades territoriales de los estudiantes, garantizando así un desarrollo verdaderamente humano y sostenible.</p>
+                        </div>
+
+                        <!-- Interactivity: Callout Metric -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10">
+                            <div class="bg-white p-6 rounded-xl border-l-4 border-cyan-500 shadow-sm flex items-start gap-4">
+                                <div class="bg-cyan-100 p-3 rounded-full text-cyan-600"><i data-lucide="brain"></i></div>
+                                <div>
+                                    <h3 class="font-bold text-cyan-900">Plasticidad Cerebral</h3>
+                                    <p class="text-sm text-gray-600 mt-1">La actividad física temprana promueve la neurogénesis, mejorando la retención de información y adaptabilidad cognitiva a largo plazo.</p>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl border-l-4 border-orange-400 shadow-sm flex items-start gap-4">
+                                <div class="bg-orange-100 p-3 rounded-full text-orange-600"><i data-lucide="users"></i></div>
+                                <div>
+                                    <h3 class="font-bold text-cyan-900">Impacto Social</h3>
+                                    <p class="text-sm text-gray-600 mt-1">Más allá del físico, el desarrollo motor facilita la integración grupal y previene conductas de riesgo en el microsistema escolar.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: TEORÍA -->
+                <section id="sec-teoria" class="content-section hidden">
+                    <div class="reveal">
+                        <h2 class="text-3xl font-extrabold text-cyan-900 mb-6 border-b-2 border-cyan-400 pb-2 inline-block">El Modelo Ecológico y Cognición</h2>
+                        
+                        <div class="prose max-w-none text-gray-700 text-lg leading-relaxed mb-6 space-y-4">
+                            <p>El Modelo Ecológico del Desarrollo Humano, conceptualizado originalmente por Urie Bronfenbrenner, ofrece una lente analítica indispensable para comprender cómo los múltiples entornos que rodean a un individuo influyen directamente en su participación en la actividad física y en su desarrollo global. Este modelo estipula que no existimos en el vacío; nuestro comportamiento está mediado por sistemas anidados y concéntricos de interacción continua.</p>
+                            
+                            <p>En el núcleo se encuentra el individuo, rodeado inmediatamente por el <strong>Microsistema</strong>, compuesto por los entornos más próximos: la familia, los compañeros y el centro escolar. Es aquí donde ocurre el contacto directo y diario. Sin embargo, estos microsistemas interactúan entre sí en lo que se denomina <strong>Mesosistema</strong> (por ejemplo, la relación entre los padres y los profesores de educación física). Más allá, el <strong>Exosistema</strong> incluye factores en los que el individuo no participa directamente pero que le afectan, como las políticas municipales, la seguridad del vecindario o los medios de comunicación. Finalmente, el <strong>Macrosistema</strong> engloba las leyes nacionales, la cultura y los valores sociales dominantes que dictan la importancia de la salud y el deporte a gran escala.</p>
+                            
+                            <p>Simultáneamente, la evidencia científica reciente ha demostrado que las variables macro y micro influyen directamente en la salud neurobiológica. El nivel de actividad física (evaluado con precisión mediante acelerometría) incide en el desarrollo motriz (medido por instrumentos como el TGMD-2) y potencia las Funciones Ejecutivas. Herramientas como el Test de Retención Visual de Benton confirman que entornos enriquecidos a nivel motriz generan mejoras sustanciales en la percepción visual, la memoria a corto plazo y la resolución de problemas en escolares.</p>
+                        </div>
+
+                        <!-- Interactivity: Tabs -->
+                        <div class="mt-8 reveal">
+                            <div class="flex border-b border-gray-300">
+                                <button class="tab-btn px-6 py-3 font-semibold text-cyan-700 border-b-2 border-cyan-500 bg-cyan-50" data-tab="tab-1">Sistemas del Modelo</button>
+                                <button class="tab-btn px-6 py-3 font-semibold text-gray-500 hover:text-cyan-600 border-b-2 border-transparent transition" data-tab="tab-2">Instrumentos de Medición</button>
+                            </div>
+                            
+                            <div class="bg-white p-6 border border-t-0 border-gray-300 rounded-b-lg shadow-sm">
+                                <div id="tab-1" class="tab-content block">
+                                    <ul class="space-y-3">
+                                        <li class="flex gap-3 items-center"><span class="bg-cyan-900 text-white p-1.5 rounded-md text-xs font-bold">MACRO</span> Cultura, Valores Sociales, Políticas Nacionales de Salud.</li>
+                                        <li class="flex gap-3 items-center"><span class="bg-cyan-700 text-white p-1.5 rounded-md text-xs font-bold">EXO</span> Seguridad del vecindario, disponibilidad de espacios públicos, clima.</li>
+                                        <li class="flex gap-3 items-center"><span class="bg-cyan-500 text-white p-1.5 rounded-md text-xs font-bold">MESO</span> Interacción entre escuela y hogar; rendimiento escolar.</li>
+                                        <li class="flex gap-3 items-center"><span class="bg-cyan-300 text-cyan-900 p-1.5 rounded-md text-xs font-bold">MICRO</span> Familia inmediata, compañeros de clase, profesores.</li>
+                                    </ul>
+                                </div>
+                                <div id="tab-2" class="tab-content hidden">
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div class="p-4 bg-gray-50 rounded text-center border">
+                                            <i data-lucide="watch" class="mx-auto w-8 h-8 text-orange-500 mb-2"></i>
+                                            <h4 class="font-bold text-sm">Acelerometría (7 días)</h4>
+                                            <p class="text-xs text-gray-600 mt-1">Mide el volumen y la intensidad de la actividad física objetivamente.</p>
+                                        </div>
+                                        <div class="p-4 bg-gray-50 rounded text-center border">
+                                            <i data-lucide="person-standing" class="mx-auto w-8 h-8 text-cyan-600 mb-2"></i>
+                                            <h4 class="font-bold text-sm">TGMD-2</h4>
+                                            <p class="text-xs text-gray-600 mt-1">Test para evaluar el desarrollo de habilidades motrices gruesas.</p>
+                                        </div>
+                                        <div class="p-4 bg-gray-50 rounded text-center border">
+                                            <i data-lucide="eye" class="mx-auto w-8 h-8 text-cyan-900 mb-2"></i>
+                                            <h4 class="font-bold text-sm">Test de Benton</h4>
+                                            <p class="text-xs text-gray-600 mt-1">Evalúa percepción visual y memoria (Funciones Ejecutivas).</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: MAPA -->
+                <section id="sec-mapa" class="content-section hidden">
+                    <div class="reveal">
+                        <h2 class="text-3xl font-extrabold text-cyan-900 mb-6 border-b-2 border-cyan-400 pb-2 inline-block">Mapeo Conceptual e Hipótesis</h2>
+                        
+                        <div class="prose max-w-none text-gray-700 text-lg leading-relaxed mb-8 space-y-4">
+                            <p>La estructuración de un mapa conceptual permite visualizar de manera clara y directa las intrincadas relaciones entre las variables biopsicosociales tratadas. A nivel investigativo, plantear modelos teóricos (Theorical Models) resulta fundamental para sustentar hipótesis de trabajo que luego son validadas en terreno. El estudio sobre Motricidad y Aprendizaje en la primera infancia, aprobado por el Comité de Ética de la Pontificia Universidad Católica de Valparaíso (BIOPUCV-H 456-2021), es un claro ejemplo de este abordaje sistémico.</p>
+                            
+                            <p>En este marco, se diseñaron cuatro modelos principales que relacionan los Niveles de Actividad Física (NAF) con las Funciones Ejecutivas (FE) y el Desarrollo Motriz (DM). Los modelos varían según la intensidad del estímulo: NAF ligera, NAF Moderada/Vigorosa, NAF Vigorosa exclusiva, y un NAF Total. La hipótesis central postula que mayores niveles de actividad física, especialmente aquellas de intensidad moderada a vigorosa, tienen un impacto sinérgico y positivo tanto en el desarrollo de la motricidad gruesa como en los marcadores cognitivos medibles.</p>
+                            
+                            <p>Este mapa subyacente exige que los métodos de muestreo sean rigurosos. En la investigación de referencia, se trabajó con una muestra total de 277 escolares, incluyendo 85 niñas, asegurando representatividad. El análisis visual que presentamos a continuación en forma de "Grid" demuestra cómo las capas del modelo ecológico sirven de telón de fondo (variables independientes) para influir directamente en este triángulo virtuoso de la Actividad Física, la Cognición y el Desarrollo Motriz.</p>
+                        </div>
+
+                        <!-- Interactivity: Interactive Hover Cards (Grid) -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
+                            
+                            <!-- Card 1 -->
+                            <div class="hover-reveal-card bg-white rounded-xl shadow-md h-48 border border-gray-200 cursor-pointer">
+                                <div class="p-6 flex flex-col items-center justify-center h-full text-center">
+                                    <i data-lucide="activity-square" class="w-12 h-12 text-orange-500 mb-3"></i>
+                                    <h3 class="font-bold text-lg text-cyan-900">Actividad Física</h3>
+                                    <p class="text-xs text-gray-500">Intensidad y Frecuencia</p>
+                                </div>
+                                <div class="card-content text-sm text-center">
+                                    <h4 class="font-bold mb-2">Variables NAF</h4>
+                                    <p>Desde actividad ligera hasta vigorosa. Constituye el estímulo primario del modelo predictivo para el desarrollo general.</p>
+                                </div>
+                            </div>
+
+                            <!-- Card 2 -->
+                            <div class="hover-reveal-card bg-white rounded-xl shadow-md h-48 border border-gray-200 cursor-pointer">
+                                <div class="p-6 flex flex-col items-center justify-center h-full text-center">
+                                    <i data-lucide="footprints" class="w-12 h-12 text-cyan-500 mb-3"></i>
+                                    <h3 class="font-bold text-lg text-cyan-900">Desarrollo Motor</h3>
+                                    <p class="text-xs text-gray-500">Coordinación y Control</p>
+                                </div>
+                                <div class="card-content text-sm text-center">
+                                    <h4 class="font-bold mb-2">Evaluación TGMD-2</h4>
+                                    <p>Habilidades locomotoras y de control de objetos, fundamentales durante la ventana de la primera infancia.</p>
+                                </div>
+                            </div>
+
+                            <!-- Card 3 -->
+                            <div class="hover-reveal-card bg-white rounded-xl shadow-md h-48 border border-gray-200 cursor-pointer">
+                                <div class="p-6 flex flex-col items-center justify-center h-full text-center">
+                                    <i data-lucide="puzzle" class="w-12 h-12 text-cyan-900 mb-3"></i>
+                                    <h3 class="font-bold text-lg text-cyan-900">Cognición (FE)</h3>
+                                    <p class="text-xs text-gray-500">Memoria y Percepción</p>
+                                </div>
+                                <div class="card-content text-sm text-center">
+                                    <h4 class="font-bold mb-2">Test de Benton</h4>
+                                    <p>Las Funciones Ejecutivas mejoran significativamente como respuesta neurofisiológica a la actividad física regular.</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: EVALUACIÓN -->
+                <section id="sec-evaluacion" class="content-section hidden">
+                    <div class="reveal">
+                        <h2 class="text-3xl font-extrabold text-cyan-900 mb-6 border-b-2 border-cyan-400 pb-2 inline-block">Comprobación de Saberes</h2>
+                        
+                        <div class="prose max-w-none text-gray-700 text-lg leading-relaxed mb-8 space-y-4">
+                            <p>La evaluación formativa constituye un pilar innegable y fundamental en cualquier proceso de enseñanza-aprendizaje significativo. No debe ser entendida como una instancia punitiva, sino como un mecanismo de retroalimentación inmediata que permite al estudiante consolidar la información, identificar brechas en su comprensión y ajustar sus esquemas cognitivos. En el contexto de este módulo sobre actividad física y desarrollo humano, comprobar los saberes asegura que los conceptos clave del modelo ecológico hayan sido procesados correctamente.</p>
+                            
+                            <p>Reconocer la diferencia entre las distintas capas de los sistemas de Bronfenbrenner (desde el macrosistema hasta el microsistema) es vital para el futuro ejercicio profesional. Asimismo, es imperativo dominar el conocimiento sobre los instrumentos de evaluación validados científicamente, como el uso de la acelerometría para medir la actividad física de manera objetiva, el TGMD-2 para la motricidad, o las pruebas de retención visual para medir aspectos específicos de las funciones ejecutivas.</p>
+                            
+                            <p>A continuación, te presentamos un breve instrumento de autoevaluación interactivo. Este test de selección múltiple ha sido diseñado para generar una reflexión inmediata sobre la teoría revisada. Selecciona la respuesta que consideres correcta para cada una de las interrogantes; el sistema te proporcionará retroalimentación visual al instante sin necesidad de recargar la página o utilizar ventanas emergentes, manteniendo así una experiencia de usuario inmersiva y enfocada en el aprendizaje.</p>
+                        </div>
+
+                        <!-- Quiz Component -->
+                        <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200 reveal">
+                            <form id="quiz-form" class="space-y-8">
+                                
+                                <!-- Q1 -->
+                                <div>
+                                    <p class="font-bold text-cyan-900 mb-3">1. Según el Modelo Ecológico, ¿en qué sistema se ubican las Políticas Nacionales y los Valores Sociales?</p>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center p-3 border rounded hover:bg-cyan-50 cursor-pointer transition">
+                                            <input type="radio" name="q1" value="incorrect" class="form-radio text-cyan-600">
+                                            <span class="ml-3 text-gray-700">Microsistema</span>
+                                        </label>
+                                        <label class="flex items-center p-3 border rounded hover:bg-cyan-50 cursor-pointer transition">
+                                            <input type="radio" name="q1" value="incorrect" class="form-radio text-cyan-600">
+                                            <span class="ml-3 text-gray-700">Mesosistema</span>
+                                        </label>
+                                        <label class="flex items-center p-3 border rounded hover:bg-cyan-50 cursor-pointer transition">
+                                            <input type="radio" name="q1" value="correct" class="form-radio text-cyan-600">
+                                            <span class="ml-3 text-gray-700">Macrosistema</span>
+                                        </label>
+                                    </div>
+                                    <div id="feedback-q1" class="hidden mt-2 text-sm p-3 rounded font-medium"></div>
+                                </div>
+
+                                <!-- Q2 -->
+                                <div>
+                                    <p class="font-bold text-cyan-900 mb-3">2. ¿Qué aspecto específico evalúa el Test de retención visual de Benton mencionado en la investigación?</p>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center p-3 border rounded hover:bg-cyan-50 cursor-pointer transition">
+                                            <input type="radio" name="q2" value="correct" class="form-radio text-cyan-600">
+                                            <span class="ml-3 text-gray-700">Memoria y percepción visual (Funciones Ejecutivas)</span>
+                                        </label>
+                                        <label class="flex items-center p-3 border rounded hover:bg-cyan-50 cursor-pointer transition">
+                                            <input type="radio" name="q2" value="incorrect" class="form-radio text-cyan-600">
+                                            <span class="ml-3 text-gray-700">Intensidad cardiovascular aeróbica</span>
+                                        </label>
+                                        <label class="flex items-center p-3 border rounded hover:bg-cyan-50 cursor-pointer transition">
+                                            <input type="radio" name="q2" value="incorrect" class="form-radio text-cyan-600">
+                                            <span class="ml-3 text-gray-700">Desarrollo de habilidades motoras de locomoción</span>
+                                        </label>
+                                    </div>
+                                    <div id="feedback-q2" class="hidden mt-2 text-sm p-3 rounded font-medium"></div>
+                                </div>
+
+                                <!-- Q3 -->
+                                <div>
+                                    <p class="font-bold text-cyan-900 mb-3">3. ¿Qué instrumento se utilizó en la muestra de 277 escolares para medir el Nivel de Actividad Física (NAF) durante 7 días?</p>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center p-3 border rounded hover:bg-cyan-50 cursor-pointer transition">
+                                            <input type="radio" name="q3" value="incorrect" class="form-radio text-cyan-600">
+                                            <span class="ml-3 text-gray-700">Test de marcha de 6 minutos</span>
+                                        </label>
+                                        <label class="flex items-center p-3 border rounded hover:bg-cyan-50 cursor-pointer transition">
+                                            <input type="radio" name="q3" value="correct" class="form-radio text-cyan-600">
+                                            <span class="ml-3 text-gray-700">Acelerometría</span>
+                                        </label>
+                                        <label class="flex items-center p-3 border rounded hover:bg-cyan-50 cursor-pointer transition">
+                                            <input type="radio" name="q3" value="incorrect" class="form-radio text-cyan-600">
+                                            <span class="ml-3 text-gray-700">Cuestionario auto-reportado por los padres</span>
+                                        </label>
+                                    </div>
+                                    <div id="feedback-q3" class="hidden mt-2 text-sm p-3 rounded font-medium"></div>
+                                </div>
+
+                                <button type="button" id="btn-evaluar" class="bg-cyan-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-cyan-700 transition shadow-md">Verificar Respuestas</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: REFLEXIÓN -->
+                <section id="sec-reflexion" class="content-section hidden">
+                    <div class="reveal">
+                        <h2 class="text-3xl font-extrabold text-cyan-900 mb-6 border-b-2 border-cyan-400 pb-2 inline-block">Conclusiones y Trabajo Autónomo</h2>
+                        
+                        <div class="prose max-w-none text-gray-700 text-lg leading-relaxed mb-8 space-y-4">
+                            <p>La labor del profesional de la educación física, el entrenamiento deportivo y la salud exige, en la actualidad, un profundo y férreo compromiso ético. Ya no es suficiente prescribir ejercicios de forma mecánica; el educador debe poseer la capacidad analítica para comprender que sus estudiantes o pacientes operan dentro de un ecosistema complejo. Factores como el nivel socioeconómico (NSE) del hogar, la seguridad de su vecindario y la influencia de las políticas escolares determinan las verdaderas posibilidades de acceder a un desarrollo motor óptimo.</p>
+                            
+                            <p>Desde una perspectiva práctica, el docente se convierte en un agente mitigador de las desigualdades del exosistema. Si un niño carece de espacios seguros en su comunidad, el centro escolar debe compensar proporcionando entornos enriquecidos que estimulen no solo lo físico, sino las funciones ejecutivas vitales para el aprendizaje académico. Esta transferencia cognitiva justifica la presencia de la actividad física como un derecho humano inalienable en la educación formativa temprana.</p>
+                            
+                            <p>Para consolidar esta visión crítica, se requiere de un trabajo autónomo riguroso. Los profesionales deben ser capaces de buscar, filtrar y analizar evidencia científica actualizada en bases de datos de alto impacto como Scopus o Web of Science (WoS). Es a partir de esta literatura académica que se logra argumentar y sustentar el diseño de intervenciones válidas frente a situaciones problema del entorno. Plantear estrategias basadas en evidencia —considerando un mínimo de referencias robustas— es el paso definitivo para transformar la teoría ecológica en bienestar real y medible en la población.</p>
+                        </div>
+
+                        <!-- Interactivity: Accordion -->
+                        <div class="mt-8 space-y-3 reveal">
+                            <h3 class="text-xl font-bold text-cyan-900 mb-4 flex items-center gap-2">
+                                <i data-lucide="book-check" class="text-orange-500"></i> Pautas para el Trabajo Autónomo
+                            </h3>
+                            
+                            <!-- Acc Item 1 -->
+                            <div class="border border-cyan-200 rounded-lg overflow-hidden">
+                                <button class="acc-btn w-full text-left px-5 py-4 bg-white hover:bg-cyan-50 transition flex justify-between items-center font-semibold text-cyan-900">
+                                    1. Búsqueda de Evidencia Científica
+                                    <i data-lucide="chevron-down" class="transform transition-transform duration-300"></i>
+                                </button>
+                                <div class="acc-content max-h-0 overflow-hidden transition-all duration-300 bg-gray-50">
+                                    <p class="p-5 text-gray-700 text-sm border-t border-cyan-100">
+                                        Localizar estudios recientes vinculados al desarrollo motriz, la actividad física y el comportamiento sedentario. Es crucial utilizar descriptores adecuados (keywords) en bases indexadas.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Acc Item 2 -->
+                            <div class="border border-cyan-200 rounded-lg overflow-hidden">
+                                <button class="acc-btn w-full text-left px-5 py-4 bg-white hover:bg-cyan-50 transition flex justify-between items-center font-semibold text-cyan-900">
+                                    2. Uso de Bases de Datos
+                                    <i data-lucide="chevron-down" class="transform transition-transform duration-300"></i>
+                                </button>
+                                <div class="acc-content max-h-0 overflow-hidden transition-all duration-300 bg-gray-50">
+                                    <p class="p-5 text-gray-700 text-sm border-t border-cyan-100">
+                                        Priorizar plataformas como Scopus y Web of Science (WoS). Esto garantiza que la literatura revisada ha pasado por procesos de revisión por pares (peer-review) y tiene validez estadística.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Acc Item 3 -->
+                            <div class="border border-cyan-200 rounded-lg overflow-hidden">
+                                <button class="acc-btn w-full text-left px-5 py-4 bg-white hover:bg-cyan-50 transition flex justify-between items-center font-semibold text-cyan-900">
+                                    3. Argumentación y Sustento
+                                    <i data-lucide="chevron-down" class="transform transition-transform duration-300"></i>
+                                </button>
+                                <div class="acc-content max-h-0 overflow-hidden transition-all duration-300 bg-gray-50">
+                                    <p class="p-5 text-gray-700 text-sm border-t border-cyan-100">
+                                        A partir de la literatura, debes plantear un "situación problema". Genera un texto argumentativo apoyado en al menos 10 referencias bibliográficas que den cuenta de la justificación de tu intervención.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MAIN LOGIC -->
+    <script>
+        // Init Lucide Icons
+        lucide.createIcons();
+
+        // ---------------------------------------------------------
+        // DATA DICTIONARY FOR TTS (Text-to-Speech)
+        // ---------------------------------------------------------
+        const ttsData = {
+            'sec-inicio': {
+                resumen: "Esta sección introduce el desarrollo humano como un proceso holístico. Destaca la importancia de la primera infancia como ventana crítica para el desarrollo motor y cognitivo, superando visiones puramente biológicas.",
+                lectura: "El desarrollo humano es un proceso multidimensional, dinámico y complejo que trasciende ampliamente la simple maduración biológica del individuo. Históricamente, el estudio del movimiento y la actividad física se centraba de manera casi exclusiva en el rendimiento biomecánico o la fisiología del esfuerzo aislado. Sin embargo, la perspectiva contemporánea exige un enfoque holístico que comprenda al ser humano como una entidad biopsicosocial, donde el entorno juega un rol determinante en la adquisición de competencias. En este contexto, la práctica de la actividad física no es un mero pasatiempo, sino un catalizador indispensable para el bienestar integral. Durante las etapas tempranas de la vida, específicamente en la primera infancia, se abre una ventana de plasticidad cerebral crítica. Es en este periodo donde el desarrollo motriz se entrelaza íntimamente con el progreso de las funciones ejecutivas y cognitivas. Las habilidades motoras fundamentales, estimuladas adecuadamente, construyen las bases neurobiológicas necesarias para procesos de aprendizaje más complejos, la memoria de trabajo y la autorregulación emocional. Comprender esta actualización de la práctica requiere abandonar paradigmas fragmentados. Los profesionales de la educación, el deporte y la salud deben reconocer que cada intervención motriz tiene ecos profundos en la cognición y la estructura social del individuo. Analizar estas dinámicas bajo modelos teóricos integradores, como la perspectiva ecológica, permite diseñar estrategias pedagógicas mucho más efectivas, equitativas y adaptadas a las realidades territoriales de los estudiantes, garantizando así un desarrollo verdaderamente humano y sostenible."
+            },
+            'sec-teoria': {
+                resumen: "El Modelo Ecológico de Bronfenbrenner explica cómo el entorno (desde la familia hasta políticas nacionales) influye en la actividad física. También se expone el vínculo con funciones ejecutivas medidas con el Test de Benton y desarrollo motor con el TGMD-2.",
+                lectura: "El Modelo Ecológico del Desarrollo Humano, conceptualizado originalmente por Urie Bronfenbrenner, ofrece una lente analítica indispensable para comprender cómo los múltiples entornos que rodean a un individuo influyen directamente en su participación en la actividad física y en su desarrollo global. Este modelo estipula que no existimos en el vacío; nuestro comportamiento está mediado por sistemas anidados y concéntricos de interacción continua. En el núcleo se encuentra el individuo, rodeado inmediatamente por el Microsistema, compuesto por los entornos más próximos: la familia, los compañeros y el centro escolar. Es aquí donde ocurre el contacto directo y diario. Sin embargo, estos microsistemas interactúan entre sí en lo que se denomina Mesosistema. Más allá, el Exosistema incluye factores en los que el individuo no participa directamente pero que le afectan, como las políticas municipales o la seguridad del vecindario. Finalmente, el Macrosistema engloba las leyes nacionales, la cultura y los valores sociales. Simultáneamente, la evidencia científica reciente ha demostrado que las variables macro y micro influyen directamente en la salud neurobiológica. El nivel de actividad física, evaluado con precisión mediante acelerometría, incide en el desarrollo motriz, medido por el TGMD-2, y potencia las Funciones Ejecutivas. Herramientas como el Test de Retención Visual de Benton confirman que entornos enriquecidos a nivel motriz generan mejoras sustanciales en la percepción visual, la memoria a corto plazo y la resolución de problemas en escolares."
+            },
+            'sec-mapa': {
+                resumen: "Se explica el diseño de modelos teóricos que relacionan la intensidad de la actividad física con la cognición y desarrollo motor. Destaca un estudio de la Católica de Valparaíso con 277 escolares.",
+                lectura: "La estructuración de un mapa conceptual permite visualizar de manera clara y directa las intrincadas relaciones entre las variables biopsicosociales tratadas. A nivel investigativo, plantear modelos teóricos resulta fundamental para sustentar hipótesis de trabajo que luego son validadas en terreno. El estudio sobre Motricidad y Aprendizaje en la primera infancia, aprobado por el Comité de Ética de la Pontificia Universidad Católica de Valparaíso, es un claro ejemplo de este abordaje sistémico. En este marco, se diseñaron cuatro modelos principales que relacionan los Niveles de Actividad Física con las Funciones Ejecutivas y el Desarrollo Motriz. Los modelos varían según la intensidad del estímulo: actividad ligera, Moderada a Vigorosa, Vigorosa exclusiva, y Nivel Total. La hipótesis central postula que mayores niveles de actividad física, especialmente aquellas de intensidad moderada a vigorosa, tienen un impacto sinérgico y positivo tanto en el desarrollo de la motricidad gruesa como en los marcadores cognitivos medibles. Este mapa subyacente exige que los métodos de muestreo sean rigurosos. En la investigación de referencia, se trabajó con una muestra total de 277 escolares, incluyendo 85 niñas, asegurando representatividad. El análisis visual que presentamos demuestra cómo las capas del modelo ecológico sirven de telón de fondo para influir directamente en este triángulo virtuoso de la Actividad Física, la Cognición y el Desarrollo Motriz."
+            },
+            'sec-evaluacion': {
+                resumen: "Sección de evaluación formativa. Explica que la evaluación no es punitiva, sino un mecanismo para consolidar conocimientos clave como los instrumentos de medición y sistemas ecológicos.",
+                lectura: "La evaluación formativa constituye un pilar innegable y fundamental en cualquier proceso de enseñanza-aprendizaje significativo. No debe ser entendida como una instancia punitiva, sino como un mecanismo de retroalimentación inmediata que permite al estudiante consolidar la información, identificar brechas en su comprensión y ajustar sus esquemas cognitivos. En el contexto de este módulo sobre actividad física y desarrollo humano, comprobar los saberes asegura que los conceptos clave del modelo ecológico hayan sido procesados correctamente. Reconocer la diferencia entre las distintas capas de los sistemas de Bronfenbrenner, desde el macrosistema hasta el microsistema, es vital para el futuro ejercicio profesional. Asimismo, es imperativo dominar el conocimiento sobre los instrumentos de evaluación validados científicamente, como el uso de la acelerometría para medir la actividad física de manera objetiva, el TGMD-2 para la motricidad, o las pruebas de retención visual para medir aspectos específicos de las funciones ejecutivas. A continuación, te presentamos un breve instrumento de autoevaluación interactivo. Este test de selección múltiple ha sido diseñado para generar una reflexión inmediata sobre la teoría revisada. Selecciona la respuesta que consideres correcta para cada una de las interrogantes; el sistema te proporcionará retroalimentación visual al instante sin necesidad de recargar la página, manteniendo así una experiencia de usuario inmersiva y enfocada en el aprendizaje continuo."
+            },
+            'sec-reflexion': {
+                resumen: "Reflexión final sobre el compromiso ético del educador físico como mitigador de desigualdades, y las instrucciones para el taller de trabajo autónomo basado en evidencia científica.",
+                lectura: "La labor del profesional de la educación física, el entrenamiento deportivo y la salud exige, en la actualidad, un profundo y férreo compromiso ético. Ya no es suficiente prescribir ejercicios de forma mecánica; el educador debe poseer la capacidad analítica para comprender que sus estudiantes o pacientes operan dentro de un ecosistema complejo. Factores como el nivel socioeconómico del hogar, la seguridad de su vecindario y la influencia de las políticas escolares determinan las verdaderas posibilidades de acceder a un desarrollo motor óptimo. Desde una perspectiva práctica, el docente se convierte en un agente mitigador de las desigualdades del exosistema. Si un niño carece de espacios seguros en su comunidad, el centro escolar debe compensar proporcionando entornos enriquecidos que estimulen no solo lo físico, sino las funciones ejecutivas vitales para el aprendizaje académico. Esta transferencia cognitiva justifica la presencia de la actividad física como un derecho humano inalienable en la educación formativa temprana. Para consolidar esta visión crítica, se requiere de un trabajo autónomo riguroso. Los profesionales deben ser capaces de buscar, filtrar y analizar evidencia científica actualizada en bases de datos de alto impacto como Scopus o Web of Science. Es a partir de esta literatura académica que se logra argumentar y sustentar el diseño de intervenciones válidas frente a situaciones problema del entorno. Plantear estrategias basadas en evidencia es el paso definitivo para transformar la teoría ecológica en bienestar real y medible en la población."
+            }
+        };
+
+        // ---------------------------------------------------------
+        // TTS ENGINE LOGIC
+        // ---------------------------------------------------------
+        const synth = window.speechSynthesis;
+        const voiceSelect = document.getElementById('voice-select');
+        const assistantAvatar = document.getElementById('assistant-avatar');
+        let currentUtterance = null;
+        let activeSectionId = 'sec-inicio';
+
+        function populateVoiceList() {
+            let voices = synth.getVoices();
+            
+            // Filter Spanish voices
+            let esVoices = voices.filter(v => v.lang.startsWith('es'));
+            
+            // Sort: Google voices first
+            esVoices.sort((a, b) => {
+                const aIsGoogle = a.name.toLowerCase().includes('google');
+                const bIsGoogle = b.name.toLowerCase().includes('google');
+                if (aIsGoogle && !bIsGoogle) return -1;
+                if (!aIsGoogle && bIsGoogle) return 1;
+                return 0;
+            });
+
+            // Take only the top 2
+            const topVoices = esVoices.slice(0, 2);
+
+            voiceSelect.innerHTML = '';
+            
+            if (topVoices.length === 0) {
+                const option = document.createElement('option');
+                option.textContent = 'Voz por defecto del sistema';
+                voiceSelect.appendChild(option);
+            } else {
+                topVoices.forEach((voice, i) => {
+                    const option = document.createElement('option');
+                    option.textContent = `${voice.name} (${voice.lang})`;
+                    option.setAttribute('data-lang', voice.lang);
+                    option.setAttribute('data-name', voice.name);
+                    voiceSelect.appendChild(option);
+                });
+            }
+        }
+
+        populateVoiceList();
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = populateVoiceList;
+        }
+
+        function playTTS(type) {
+            synth.cancel(); // Stop current speaking
+
+            const textToRead = ttsData[activeSectionId][type];
+            if (!textToRead) return;
+
+            currentUtterance = new SpeechSynthesisUtterance(textToRead);
+            
+            // Set Selected Voice
+            const selectedOption = voiceSelect.selectedOptions[0];
+            if (selectedOption) {
+                const selectedName = selectedOption.getAttribute('data-name');
+                const voices = synth.getVoices();
+                const selectedVoice = voices.find(v => v.name === selectedName);
+                if (selectedVoice) {
+                    currentUtterance.voice = selectedVoice;
+                }
+            }
+
+            // Set Rate conditional
+            if (currentUtterance.voice && currentUtterance.voice.lang === 'es-US' && currentUtterance.voice.name.includes('Google')) {
+                currentUtterance.rate = 1.2;
+            } else {
+                currentUtterance.rate = 1.0;
+            }
+
+            // Animations logic
+            currentUtterance.onstart = () => {
+                document.body.classList.add('is-speaking');
+            };
+            currentUtterance.onend = () => {
+                document.body.classList.remove('is-speaking');
+            };
+            currentUtterance.onerror = () => {
+                document.body.classList.remove('is-speaking');
+            };
+            currentUtterance.onpause = () => {
+                document.body.classList.remove('is-speaking');
+            };
+            currentUtterance.onresume = () => {
+                document.body.classList.add('is-speaking');
+            };
+
+            synth.speak(currentUtterance);
+        }
+
+        document.getElementById('btn-resumen').addEventListener('click', () => playTTS('resumen'));
+        document.getElementById('btn-lectura').addEventListener('click', () => playTTS('lectura'));
+        document.getElementById('btn-detener').addEventListener('click', () => {
+            synth.cancel();
+            document.body.classList.remove('is-speaking');
+        });
+
+        // ---------------------------------------------------------
+        // NAVIGATION LOGIC
+        // ---------------------------------------------------------
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const sections = document.querySelectorAll('.content-section');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+        function triggerReveals(sectionId) {
+            const reveals = document.getElementById(sectionId).querySelectorAll('.reveal');
+            reveals.forEach(el => el.classList.remove('active'));
+            setTimeout(() => {
+                reveals.forEach(el => el.classList.add('active'));
+            }, 50);
+        }
+
+        function switchSection(targetId) {
+            // Update active section var for TTS
+            activeSectionId = targetId;
+            synth.cancel(); // Stop reading if changing section
+            document.body.classList.remove('is-speaking');
+
+            // Hide all sections
+            sections.forEach(sec => {
+                sec.classList.remove('block');
+                sec.classList.add('hidden');
+            });
+            // Show target
+            document.getElementById(targetId).classList.remove('hidden');
+            document.getElementById(targetId).classList.add('block');
+
+            // Update nav buttons
+            navBtns.forEach(btn => {
+                if (btn.getAttribute('data-target') === targetId) {
+                    btn.setAttribute('data-active', 'true');
+                } else {
+                    btn.setAttribute('data-active', 'false');
+                }
+            });
+
+            // Close mobile menu
+            mobileMenu.classList.add('hidden');
+
+            // Trigger animations
+            triggerReveals(targetId);
+        }
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchSection(btn.getAttribute('data-target'));
+            });
+        });
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            mobileMenu.classList.toggle('flex');
+        });
+
+        // Init initial reveal
+        setTimeout(() => triggerReveals('sec-inicio'), 100);
+
+        // ---------------------------------------------------------
+        // TABS LOGIC (Section Teoría)
+        // ---------------------------------------------------------
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-tab');
+                
+                // Reset styling
+                tabBtns.forEach(b => {
+                    b.classList.remove('text-cyan-700', 'border-cyan-500', 'bg-cyan-50');
+                    b.classList.add('text-gray-500', 'border-transparent');
+                });
+                // Set active
+                btn.classList.add('text-cyan-700', 'border-cyan-500', 'bg-cyan-50');
+                btn.classList.remove('text-gray-500', 'border-transparent');
+
+                // Toggle content
+                tabContents.forEach(content => {
+                    if (content.id === target) {
+                        content.classList.remove('hidden');
+                        content.classList.add('block');
+                    } else {
+                        content.classList.remove('block');
+                        content.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // ---------------------------------------------------------
+        // ACCORDION LOGIC (Section Reflexión)
+        // ---------------------------------------------------------
+        const accBtns = document.querySelectorAll('.acc-btn');
+        accBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const content = btn.nextElementSibling;
+                const icon = btn.querySelector('i');
+                
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                    icon.classList.remove('rotate-180');
+                } else {
+                    content.style.maxHeight = content.scrollHeight + "px";
+                    icon.classList.add('rotate-180');
+                }
+            });
+        });
+
+        // ---------------------------------------------------------
+        // QUIZ LOGIC (Section Evaluación)
+        // ---------------------------------------------------------
+        document.getElementById('btn-evaluar').addEventListener('click', () => {
+            const feedbackClasses = {
+                correct: 'bg-green-100 text-green-800 border border-green-300',
+                incorrect: 'bg-red-100 text-red-800 border border-red-300',
+                warning: 'bg-yellow-100 text-yellow-800 border border-yellow-300'
+            };
+
+            const evaluateQuestion = (qName, fId, correctAnswerTxt, errorTxt) => {
+                const checked = document.querySelector(`input[name="${qName}"]:checked`);
+                const fbox = document.getElementById(fId);
+                fbox.className = 'mt-2 text-sm p-3 rounded font-medium block'; // Reset
+
+                if (!checked) {
+                    fbox.classList.add(...feedbackClasses.warning.split(' '));
+                    fbox.innerHTML = '<i data-lucide="alert-circle" class="inline w-4 h-4 mr-1"></i> Por favor selecciona una opción.';
+                } else if (checked.value === 'correct') {
+                    fbox.classList.add(...feedbackClasses.correct.split(' '));
+                    fbox.innerHTML = `<i data-lucide="check-circle" class="inline w-4 h-4 mr-1"></i> ¡Correcto! ${correctAnswerTxt}`;
+                } else {
+                    fbox.classList.add(...feedbackClasses.incorrect.split(' '));
+                    fbox.innerHTML = `<i data-lucide="x-circle" class="inline w-4 h-4 mr-1"></i> Incorrecto. ${errorTxt}`;
+                }
+            };
+
+            evaluateQuestion('q1', 'feedback-q1', 'Las leyes y cultura social corresponden al Macrosistema.', 'Revisa los postulados del Modelo Ecológico; las políticas van en la capa más externa (Macro).');
+            evaluateQuestion('q2', 'feedback-q2', 'Excelente, se relaciona con marcadores cognitivos.', 'El test de Benton es una evaluación cognitiva, no motriz ni aeróbica.');
+            evaluateQuestion('q3', 'feedback-q3', 'Correcto, evalúa intensidad y volumen objetivamente.', 'En la investigación presentada se utilizó Acelerometría por 7 días.');
+            
+            lucide.createIcons(); // re-init icons in feedback
+        });
+
+    </script>
+</body>
+</html>
